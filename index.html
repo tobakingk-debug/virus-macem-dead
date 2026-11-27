@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RED SECURITY CENTER</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#050000;
+ color:#ff2424;
+ font-family:Consolas,monospace;
+ overflow-x:hidden;
+}
+
+canvas{
+ position:fixed;
+ inset:0;
+ z-index:0;
+ opacity:.25;
+}
+
+.container{
+ position:relative;
+ z-index:2;
+ max-width:500px;
+ margin:auto;
+ padding:18px;
+}
+
+.panel{
+ background:rgba(15,0,0,.94);
+ border:1px solid #ff1717;
+ box-shadow:0 0 20px #ff000055;
+ padding:20px;
+ margin-bottom:15px;
+ border-radius:8px;
+}
+
+.header{
+ text-align:center;
+ border-bottom:1px solid #ff2424;
+ padding-bottom:15px;
+}
+
+.logo{
+ font-size:38px;
+ text-shadow:0 0 20px red;
+}
+
+.glitch{
+ font-size:25px;
+ font-weight:bold;
+ animation:glitch .5s infinite;
+}
+
+@keyframes glitch{
+ 0%,100%{text-shadow:2px 0 red}
+ 50%{text-shadow:-2px 0 white}
+}
+
+.alert{
+ color:#ff2424;
+ font-weight:bold;
+}
+
+.white{color:white}
+.green{color:#ff7777}
+.muted{color:#a66b6b;font-size:12px}
+
+.line{
+ height:1px;
+ background:#751010;
+ margin:15px 0;
+}
+
+.status{
+ display:flex;
+ justify-content:space-between;
+ margin:12px 0;
+ font-size:13px;
+}
+
+.progress{
+ height:12px;
+ background:#270707;
+ overflow:hidden;
+ border-radius:10px;
+}
+
+.bar{
+ height:100%;
+ width:0%;
+ background:#ff1515;
+ box-shadow:0 0 15px red;
+ transition:width .3s;
+}
+
+.terminal{
+ background:#080000;
+ border:1px solid #661111;
+ padding:12px;
+ height:145px;
+ overflow:hidden;
+ font-size:12px;
+ color:#ff7777;
+ line-height:1.7;
+}
+
+button{
+ width:100%;
+ padding:15px;
+ margin-top:12px;
+ border:1px solid red;
+ background:#350000;
+ color:#ff4444;
+ font-weight:bold;
+ cursor:pointer;
+ font-family:monospace;
+}
+
+button:active{
+ background:#ff1717;
+ color:black;
+}
+
+.footer{
+ text-align:center;
+ font-size:10px;
+ color:#884444;
+ padding:15px;
+}
+
+#blackout{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#000;
+ z-index:10;
+}
+
+#reveal{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:20;
+ background:#050000;
+ color:#ff3030;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:25px;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+
+<div class="panel header">
+ <div class="logo">☠</div>
+ <div class="glitch">CRITICAL ALERT</div>
+ <p class="alert">RED SECURITY CENTER</p>
+ <p class="muted">VISUAL SECURITY SIMULATION</p>
+</div>
+
+<div class="panel">
+
+<h3 class="white">SYSTEM OVERVIEW</h3>
+
+<div class="status">
+ <span>DEVICE STATUS</span>
+ <span class="alert">WARNING</span>
+</div>
+
+<div class="status">
+ <span>SECURITY MODE</span>
+ <span>SIMULATION</span>
+</div>
+
+<div class="status">
+ <span>NETWORK STATUS</span>
+ <span>DEMO MODE</span>
+</div>
+
+<div class="status">
+ <span>THREAT LEVEL</span>
+ <span class="alert">CRITICAL</span>
+</div>
+
+<div class="line"></div>
+
+<h3 class="alert">SECURITY SCANNER</h3>
+
+<div class="progress">
+ <div class="bar" id="bar"></div>
+</div>
+
+<div class="status">
+ <span>SIMULATION PROGRESS</span>
+ <span id="percent">0%</span>
+</div>
+
+<p id="status" class="white">
+Initializing visual simulation...
+</p>
+
+</div>
+
+<div class="panel">
+
+<h3 class="white">LIVE TERMINAL</h3>
+
+<div class="terminal" id="terminal">
+[ SYSTEM ] Initializing...
+</div>
+
+</div>
+
+<div class="panel">
+
+<h3 class="alert">SECURITY NOTIFICATIONS</h3>
+
+<p class="muted">[!] Visual warning system active</p>
+<p class="muted">[!] Running simulated security scan</p>
+<p class="muted">[!] No real tracking performed</p>
+<p class="muted">[!] No device access performed</p>
+
+</div>
+
+<div class="panel">
+
+<h3 class="white">CONTROL CENTER</h3>
+
+<button onclick="startScan()">RESTART SIMULATION</button>
+
+<button onclick="toggleSound()">AKTIFKAN / MATIKAN SUARA</button>
+
+<button onclick="reveal()">BUKA INFORMASI KEAMANAN</button>
+
+</div>
+
+<div class="footer">
+ RED SECURITY INTERFACE • DEMO VERSION
+</div>
+
+</div>
+
+<div id="blackout"></div>
+
+<div id="reveal">
+ <div>
+  <h1>😂 TENANG!</h1>
+  <h2>PERANGKAT KAMU AMAN</h2>
+  <p>Ini hanya simulasi tampilan keamanan HTML.</p>
+  <p>Tidak ada pembajakan atau pelacakan sungguhan.</p>
+  <button onclick="location.reload()">KEMBALI</button>
+ </div>
+</div>
+
+<script>
+
+// MATRIX MERAH
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+
+let drops=[];
+
+function resize(){
+ canvas.width=innerWidth;
+ canvas.height=innerHeight;
+ drops=Array(Math.floor(canvas.width/15)).fill(1);
+}
+
+resize();
+window.addEventListener("resize",resize);
+
+setInterval(()=>{
+ ctx.fillStyle="rgba(0,0,0,.08)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ ctx.fillStyle="#ff1616";
+ ctx.font="15px monospace";
+
+ drops.forEach((y,i)=>{
+  ctx.fillText(
+   Math.random()>.5?"1":"0",
+   i*15,y*15
+  );
+
+  if(y*15>canvas.height&&Math.random()>.97)
+   drops[i]=0;
+
+  drops[i]++;
+ });
+},60);
+
+// TERMINAL
+const messages=[
+ "[ SYSTEM ] Initializing visual security...",
+ "[ ALERT ] Critical warning simulation started.",
+ "[ SCAN ] Checking demo security status...",
+ "[ NETWORK ] Connection simulation active.",
+ "[ SYSTEM ] Analyzing visual indicators...",
+ "[ WARNING ] Displaying security notification...",
+ "[ SCAN ] Simulated scan running...",
+ "[ SYSTEM ] Demo sequence completed."
+];
+
+let terminalIndex=0;
+
+function terminalWrite(){
+ const terminal=document.getElementById("terminal");
+
+ terminal.innerHTML+=
+ "<br>"+messages[terminalIndex%messages.length];
+
+ terminal.scrollTop=terminal.scrollHeight;
+ terminalIndex++;
+}
+
+setInterval(terminalWrite,1200);
+
+// SIMULASI SCANNER
+let progress=0;
+let timer=null;
+
+function startScan(){
+ clearInterval(timer);
+ progress=0;
+
+ document.getElementById("bar").style.width="0%";
+ document.getElementById("percent").innerText="0%";
+ document.getElementById("status").innerText=
+ "Starting visual security simulation...";
+
+ timer=setInterval(()=>{
+  progress+=2;
+
+  document.getElementById("bar").style.width=
+  progress+"%";
+
+  document.getElementById("percent").innerText=
+  progress+"%";
+
+  if(progress<30){
+   document.getElementById("status").innerText=
+   "Initializing security interface...";
+  }else if(progress<60){
+   document.getElementById("status").innerText=
+   "Analyzing simulated system status...";
+  }else if(progress<90){
+   document.getElementById("status").innerText=
+   "Checking visual security indicators...";
+  }else{
+   document.getElementById("status").innerText=
+   "Simulation completed.";
+  }
+
+  if(progress>=100){
+   clearInterval(timer);
+
+   setTimeout(()=>{
+    const blackout=document.getElementById("blackout");
+    blackout.style.display="block";
+
+    setTimeout(()=>{
+     blackout.style.display="none";
+    },1500);
+   },500);
+  }
+
+ },180);
+}
+
+let audioEnabled=false;
+let audioContext=null;
+
+function toggleSound(){
+ audioEnabled=!audioEnabled;
+
+ if(audioEnabled){
+  alert("Suara simulasi diaktifkan.");
+  if(!audioContext){
+   audioContext=new(window.AudioContext||
+   window.webkitAudioContext)();
+  }
+  if(audioContext.state==="suspended"){
+   audioContext.resume();
+  }
+ }else{
+  alert("Suara simulasi dimatikan.");
+ }
+}
+
+function reveal(){
+ clearInterval(timer);
+ document.getElementById("reveal").style.display="flex";
+}
+
+startScan();
+
+</script>
+
+</body>
+</html>
